@@ -6,11 +6,14 @@ import componentStyles from './styles.css?inline';
 import templateHtml from './doc.html?raw';
 import { convertMkToHTML } from "library/lib-fe/helper/mkEditor";
 import { debounce } from "library/lib-fe/helper/timings";
+import { emitCustomEvent } from "library/lib-fe/helper/dom";
+import { eventNamesLib } from "library/lib-fe/data/enum";
+import type { MkLineUpdatedDetail } from "library/lib-fe/types/mkEditor";
 
 const template: HTMLTemplateElement = document.createElement('template');
 const componentName: string = "mk-line";
-/** Default for the 'debounce-ms' attribute: how long the input has to be quiet before the editor is told about the new contents. */
-const DEFAULT_LINE_UPDATE_DEBOUNCE_MS: number = 1000;
+/** Default for the 'debounce-ms' attribute: how long the input has to be quiet before the line reports its new contents. */
+const DEFAULT_LINE_UPDATE_DEBOUNCE_MS: number = 5000;
 
 const sheet: CSSStyleSheet = new CSSStyleSheet();
 sheet.replaceSync(
@@ -30,8 +33,6 @@ export class HTMLMkLineElement extends HTMLElement {
 
   private textElements: Record<string, HTMLElement> = {};
   private translations: Record<string, Translations> = {};
-
-  private lineUpdatedCb: ((id: string, contents: string) => void) | null = null;
 
   private inputField: HTMLTextAreaElement | null = null;
   private displayField: HTMLElement | null = null;
@@ -126,7 +127,8 @@ export class HTMLMkLineElement extends HTMLElement {
 
   private createNotifier(wait: number) {
     return debounce(() => {
-      this.lineUpdatedCb?.(this.id, this.inputField?.value ?? "");
+      const detail: MkLineUpdatedDetail = { lineId: this.id, contents: this.inputField?.value ?? "" };
+      emitCustomEvent(this, eventNamesLib.MK_LINE_UPDATED.description!, detail);
     }, wait);
   }
 
@@ -137,10 +139,6 @@ export class HTMLMkLineElement extends HTMLElement {
   public setInputValue(value: string) {
     if (this.inputField) this.inputField.value = value;
     this.renderDisplay();
-  }
-
-  public setLineUpdatedCb(cb: (lineId: string, lineContents: string) => void) {
-    if (!this.lineUpdatedCb) this.lineUpdatedCb = cb;
   }
 
   ///////////////

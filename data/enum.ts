@@ -1,11 +1,19 @@
 export const eventNamesLib = Object.freeze({
   CONTENT_FILTER_CLEAR: Symbol("content-filter-clear"),
+
   DIALOG_OPEN: Symbol("open-dialog"),
   DIALOG_CANCEL: Symbol("cancel-dialog"),
   DIALOG_CONFIRM: Symbol("confirm-dialog"),
+
+  /** mk-line -> mk-editor (stopped by the editor); detail: MkLineUpdatedDetail */
+  MK_LINE_UPDATED: Symbol("mk-line-updated"),
+  /** mk-editor -> its parent; detail: MkEditorLineUpdatedDetail */
+  MK_EDITOR_LINE_UPDATED: Symbol("mk-editor-line-updated"),
+
   NAVIGATE: Symbol("navigate"),
   SUB_PAGE_CONTAINER: Symbol("sub-page-container"),
-  TOGGLE_SPINNING_CIRCLE: Symbol("toggle-spinning-circle")
+
+  TOGGLE_SPINNING_CIRCLE: Symbol("toggle-spinning-circle"),
 });
 
 export const generalNamesLib = Object.freeze({

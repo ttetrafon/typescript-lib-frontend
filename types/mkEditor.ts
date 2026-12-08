@@ -16,3 +16,21 @@ export const EmptyDocument = {
   name: "Empty Document",
   lines: {},
 }
+
+/** The detail of the event an mk-line emits when its contents change. */
+export type MkLineUpdatedDetail = {
+  lineId: string;
+  contents: string;
+}
+
+/** The detail of the event an mk-editor emits when one of its lines changes. */
+export type MkEditorLineUpdatedDetail = {
+  documentId: string;
+  lineId: string;
+  contents: string;
+}
+
+/** One change to a document's lines, as passed to the mk-editor's applyLineChanges(). */
+export type MkLineChange =
+  | { type: "set"; line: MkLine }       // add a line, or replace an existing one (contents and/or position)
+  | { type: "remove"; lineId: string };

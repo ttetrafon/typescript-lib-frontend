@@ -1,3 +1,5 @@
+import type { MkDocument, MkLine, MkLineChange } from "library/lib-fe/types/mkEditor";
+
 type InlineMarker = {
   marker: string;
   tag: "strong" | "em" | "u" | "s";
@@ -113,4 +115,24 @@ function findClosing(text: string, def: InlineMarker, contentStart: number): num
     return close;
   }
   return -1;
+}
+
+/**
+ * The line changes that turn one version of a document into another: lines added or changed (contents or position), and lines removed.
+ * Lines are compared by value, so two copies of the same document give no changes.
+ */
+export function diffMkDocuments(previous: MkDocument, next: MkDocument): MkLineChange[] {
+  const changes: MkLineChange[] = [];
+  for (const line of Object.values(next.lines)) {
+    const old: MkLine | undefined = previous.lines[line.id];
+    if (!old || !sameLine(old, line)) changes.push({ type: "set", line });
+  }
+  for (const id of Object.keys(previous.lines)) {
+    if (!Object.hasOwn(next.lines, id)) changes.push({ type: "remove", lineId: id });
+  }
+  return changes;
+}
+
+function sameLine(a: MkLine, b: MkLine): boolean {
+  return (a.contents ?? "") === (b.contents ?? "") && a.previous === b.previous && a.next === b.next;
 }
