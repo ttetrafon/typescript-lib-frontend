@@ -316,16 +316,27 @@ export class Navigator {
 
     const currentLevels = this.renderedLevels;
 
-    let newPath = this.normalisePath(path);
+    // Routes are matched on the path alone; the query string and the hash only go to the address.
+    const suffixStart = path.search(/[?#]/);
+    const suffix = suffixStart < 0 ? "" : path.slice(suffixStart);
+    let newPath = this.normalisePath(suffixStart < 0 ? path : path.slice(0, suffixStart));
     newPath = this.aliases[newPath] ?? newPath;
 
     // Going to a new page: the position on the page that is left is stored before anything is rendered, and the new page starts at the top.
-    const isNewEntry = pushState && newPath !== window.location.pathname;
+    const isNewEntry = pushState && new URL(newPath + suffix, window.location.href).href !== window.location.href;
     if (isNewEntry) this.saveScroll();
 
     // The dialogs that are waiting most likely belong to the page that is left. Resolving the same path again (see `addRoute()`) is not leaving it.
     if (newPath !== this.currentPath) this.cancelQueuedDialogs();
     this.currentPath = newPath;
+
+    // Before rendering, so that the pages find their own address (e.g. its query string) in `location`.
+    if (pushState) {
+      // Re-navigating to the current address must not add another history entry.
+      if (isNewEntry) window.history.pushState(stateData, '', newPath + suffix);
+      else window.history.replaceState(stateData, '', newPath + suffix);
+    }
+
     const newPathParts = newPath.split("/").filter(Boolean);
     const numberOfPathParts = newPathParts.length;
     this._logger.debug(`... new path = ${newPath}`, newPathParts, numberOfPathParts);
@@ -361,12 +372,7 @@ export class Navigator {
     if (lastRoute) this.updateMetadata(lastRoute);
     this.renderedLevels = renderedLevels;
 
-    if (pushState) {
-      // Re-navigating to the current path must not add another history entry.
-      if (newPath === window.location.pathname) window.history.replaceState(stateData, '', newPath);
-      else window.history.pushState(stateData, '', newPath);
-      if (isNewEntry) this.restoreScroll(undefined);
-    }
+    if (isNewEntry) this.restoreScroll(undefined);
   }
 
   private showNotFound() {

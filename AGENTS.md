@@ -24,6 +24,7 @@ It is not a package. It is a git submodule/folder (`library/lib-fe`) inside a ho
 | `services/styles.ts`                          | Named shared stylesheet registry (`registerStyles`, `resolveStyles`)                        |
 | `components/`                                 | Web components (each: `script.ts`, `doc.html`, `styles.css`) and two **templates**          |
 | `helper/dom.ts`                               | DOM helpers and the custom-event emitters                                                   |
+| `helper/redirect.ts`                          | `withReturnTo()` / `getReturnTo()`: the destination to return to, in the query string      |
 | `helper/timings.ts`                           | `debounce(fn, wait)` with `cancel()` / `flush()`                                            |
 | `helper/mkEditor.ts`                          | `convertMkToHTML()`: markdown-like text to DOM elements (used by `mk-line`)                 |
 | `util/Requests.ts`                            | `fetch` wrappers (plain and DPoP-signed)                                                    |
@@ -80,6 +81,7 @@ const routes: Record<string, Route> = {
 ### Navigating
 
 - In app code: `Navigator.navigate(path, pushState = true, stateData = {})`, `Navigator.back()`.
+- `path` may have a query string and a hash. Routes are matched without them; they are kept in the address, which is updated before the page is rendered, so a new page can read `location.search`. A page that is kept (only the query or hash changed) is not told about it.
 - From a link: `link.addEventListener('click', e => Navigator.followLink(link, 'page-one', e))` (prevents default, emits the navigation event).
 - From inside a component without importing Navigator: `emitNavigationEvent(this, 'page-one', stateData?)` from `helper/dom.ts`. The event bubbles and is composed, so it crosses shadow roots.
 - Add routes late with `Navigator.addRoute(key, route)`.
@@ -191,6 +193,8 @@ Each component = `script.ts` + `doc.html` (template markup, imported with `?raw`
 - CSS: `getNumberFromPixelValue(el, cssProperty)` reads a computed pixel value as a number.
 - For plain DOM work prefer the native APIs (`el.after()`, `el.before()`, `replaceChildren()`); use these helpers where they already fit.
 
+**`helper/redirect.ts`**: coming back after a detour (e.g. signing in). `withReturnTo(path, returnTo?)` adds the destination (default: the current address) to the query string; `getReturnTo(fallback)` reads it, accepting only places on the same site. Pass it on through every step of a longer flow. Navigate with `location.replace` if the destination may be on another entry page.
+
 **`helper/timings.ts`**: `debounce(fn, wait)` runs `fn` once, `wait` ms after the last call (trailing edge), with the last call's arguments and `this`.
 - It returns the debounced function plus `cancel()` (drop the pending call) and `flush()` (run it now). Call `cancel()` in `disconnectedCallback` when the pending work belongs to the removed component, and `flush()` where an edit must not wait (e.g. on `change`/blur).
 - The wait is fixed once created. To make it configurable, rebuild the debounced function when the attribute changes (see `mk-line` `debounce-ms`).
@@ -216,7 +220,7 @@ Each component = `script.ts` + `doc.html` (template markup, imported with `?raw`
 
 ## Tests
 
-Vitest + jsdom, files next to the source (`*.test.ts`: `navigator`, `state`, `Observable`, `helper/mkEditor`, `helper/timings`). Run from the host app: `pnpm test` (typecheck first, then `vitest --run`). Add or update tests when changing `Navigator`, `State`, or `Observable`.
+Vitest + jsdom, files next to the source (`*.test.ts`: `navigator`, `state`, `Observable`, `helper/mkEditor`, `helper/redirect`, `helper/timings`). Run from the host app: `pnpm test` (typecheck first, then `vitest --run`). Add or update tests when changing `Navigator`, `State`, or `Observable`.
 
 ## Pitfalls
 

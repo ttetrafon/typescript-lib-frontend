@@ -428,6 +428,52 @@ describe('Navigator', () => {
     });
   });
 
+  describe('query strings and hashes', () => {
+    const address = () => window.location.pathname + window.location.search + window.location.hash;
+
+    it('matches the route without them, and keeps them in the address', () => {
+      start('/a');
+      nav('/b?x=1&to=%2Fa#part');
+      expect(document.title).toBe('B');
+      expect(address()).toBe('/b?x=1&to=%2Fa#part');
+      expect(canonical()!.getAttribute('href')).toBe('https://example.test/b');
+    });
+
+    it('keeps them on the initial load', () => {
+      start('/b?x=1');
+      expect(document.title).toBe('B');
+      expect(address()).toBe('/b?x=1');
+    });
+
+    it('applies the aliases to the path alone', () => {
+      start('/a', standardRoutes(), { '/old': '/b' });
+      nav('/old?x=1');
+      expect(document.title).toBe('B');
+      expect(address()).toBe('/b?x=1');
+    });
+
+    it('adds a history entry when only the query changes, and none for the same address', () => {
+      start('/a');
+      const length = window.history.length;
+      nav('/a?x=1');
+      nav('/a?x=1');
+      expect(window.history.length).toBe(length + 1);
+    });
+
+    it('has the new address in place when the page is created', () => {
+      let seen = '';
+      class TestAddress extends HTMLElement {
+        connectedCallback() { seen = window.location.search; }
+      }
+      if (!customElements.get('test-address')) customElements.define('test-address', TestAddress);
+
+      start('/a', { ...standardRoutes(), address: route('test-address') });
+      nav('/address?x=1');
+
+      expect(seen).toBe('?x=1');
+    });
+  });
+
   describe('sub-pages', () => {
     const routes = () => ({
       ...standardRoutes(),
