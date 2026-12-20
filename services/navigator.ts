@@ -398,6 +398,7 @@ export class Navigator {
   }
 
   /** Asks a rendered page component (see `SubContainerHost`) for the container of its sub-page, if it has one. */
+  // TODO: support multiple sub-containers, in an array probably?
   private getSubContainer(element: ChildNode | null): HTMLElement | null {
     const host = element as (ChildNode & Partial<SubContainerHost>) | null;
     return typeof host?.declareSubContainer === 'function' ? host.declareSubContainer() : null;
