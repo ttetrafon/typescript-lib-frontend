@@ -191,3 +191,28 @@ html[lang=""] {
   --ERROR: "<html> needs a lang attribute";
   outline: 3px dashed red;
 }
+
+/* 13. Text size scale
+   Use these tokens for every `font-size` (never px, em or keywords such as `small`: those ignore the app's base size).
+   They are rem based and all multiplied by --text-scale, so an accessibility control can scale the text alone
+   (spacing and layout stay) by changing that one variable on :root. */
+:root {
+  /* 112.5% of the browser default (16px) = 18px, and it keeps the user's own font-size setting */
+  font-size: 112.5%;
+
+  --text-scale: 1;
+  --font-size-xxxs: calc(0.5rem * var(--text-scale));
+  --font-size-xxs: calc(0.65rem * var(--text-scale));
+  --font-size-xs: calc(0.75rem * var(--text-scale));
+  --font-size-s: calc(0.875rem * var(--text-scale));
+  /* base size */
+  --font-size-m: calc(1rem * var(--text-scale));
+  --font-size-l: calc(1.125rem * var(--text-scale));
+  --font-size-xl: calc(1.5rem * var(--text-scale));
+  --font-size-xxl: calc(1.875rem * var(--text-scale));
+  --font-size-xxxl: calc(2.25rem * var(--text-scale));
+}
+
+body {
+  font-size: var(--font-size-m);
+}
