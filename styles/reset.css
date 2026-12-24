@@ -192,7 +192,10 @@ html[lang=""] {
   outline: 3px dashed red;
 }
 
-/* 13. Text size scale
+/* 13. Design tokens: text size scale, opacities, spacings, icon sizes and radii.
+   Defaults for every app; an app overrides one by redefining it on :root after importing the reset.
+
+   Text sizes
    Use these tokens for every `font-size` (never px, em or keywords such as `small`: those ignore the app's base size).
    They are rem based and all multiplied by --text-scale, so an accessibility control can scale the text alone
    (spacing and layout stay) by changing that one variable on :root. */
@@ -211,6 +214,36 @@ html[lang=""] {
   --font-size-xl: calc(1.5rem * var(--text-scale));
   --font-size-xxl: calc(1.875rem * var(--text-scale));
   --font-size-xxxl: calc(2.25rem * var(--text-scale));
+
+  --opacity-faint: 0.1;
+  --opacity-shadowy: 0.15;
+  --opacity-shadow: 0.2;
+  --opacity-dim: 0.25;
+  --opacity-semi: 0.5;
+  --opacity-light: 0.75;
+
+  --spacing-very-narrow: 0.25rem;
+  --spacing-narrow: 0.5rem;
+  --spacing-normal: 1rem;
+  --spacing-large: 1.5rem;
+  --spacing-wide: 2rem;
+  --spacing-very-wide: 3rem;
+
+  --icon-size-xs: 1rem;
+  --icon-size-s: 1.125rem;
+  --icon-size-m: 1.25rem;
+  --icon-size-l: 1.5rem;
+  --icon-size-xl: 2rem;
+  --icon-size-xxl: 2.5rem;
+
+  --rounded-xs: 4px;
+  --rounded-s: 8px;
+  --rounded-m: 12px;
+  --rounded-l: 18px;
+  --rounded-xl: 28px;
+  --rounded-xxl: 36px;
+  --rounded-full: calc(infinity * 1px);
+  --rounded-circle: 100%;
 }
 
 body {

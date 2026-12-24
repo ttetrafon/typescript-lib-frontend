@@ -138,6 +138,8 @@ await t.applyAllTranslations('fr');                              // switch langu
 ## Styles (`services/styles.ts`, `styles/reset.css`)
 
 - `reset.css` also defines the text size scale on `:root`: `--font-size-xxxs` ... `--font-size-xxxl` (`m` is the base, set on `body`), each multiplied by `--text-scale` (default 1), with the root at `112.5%`. Use these tokens for every `font-size` (no px/em/keywords) and unitless line heights; an accessibility control only has to change `--text-scale` to scale the text alone. Apps may redefine the tokens after importing the reset.
+- `reset.css` also defines the other design tokens on `:root`: `--opacity-faint|shadowy|shadow|dim|semi|light`, `--spacing-very-narrow|narrow|normal|large|wide|very-wide`, `--icon-size-xs|s|m|l|xl|xxl` and `--rounded-xs|s|m|l|xl|xxl|full|circle`.
+- **Use these tokens** (text sizes, `--text-scale`, opacities, spacings, icon sizes, radii) instead of literal values, **unless the app overrides them specifically** (redefining a token on `:root` in its own stylesheet, or stating different rules in its own instructions). This applies to library components and to app code.
 - Components build one shared `CSSStyleSheet` (reset + component CSS, imported with `?inline`) and adopt it: `shadow.adoptedStyleSheets = [sheet]`.
 - Apps can restyle components without changing the library: `registerStyles('app-404', css)` once, then `<page-404 styles="app-404">` (or `attributes: { styles: 'app-404' }` in a route). Names are space/comma separated; the component's own sheet comes first so app sheets override it. A name may be used before it is registered.
 - Components that support this observe the `styles` attribute (`404`, `svg-wrapper`, `mk-line`, `md-editor`, the library template).
