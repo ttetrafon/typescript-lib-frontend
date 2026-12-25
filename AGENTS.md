@@ -212,9 +212,9 @@ Each component = `script.ts` + `doc.html` (template markup, imported with `?raw`
 
 ## HTTP (`util/Requests.ts`, `security/dpop.ts`)
 
-- `requestGet<T>(url, withAuth)`, `requestPost<T>(url, jsonString, withAuth)`; `request<T>(url, method, data?, headers?, credentials?)` is the generic form. Bodies are **already-stringified JSON**; the response is parsed as JSON; a non-2xx status throws `Error`.
-- `withAuth = true` signs the request with a DPoP proof (non-extractable ES256 key in IndexedDB), handles the server nonce challenge (`use_dpop_nonce`) with one retry, and sends credentials (`include`). The server must expose the `DPoP-Nonce` header via CORS.
-- `resetDpopKey()` on logout so the next login binds to a fresh key.
+- `requestGet<T>(url, withAuth, accessToken?)`, `requestPost<T>(url, jsonString, withAuth, accessToken?)`; `request<T>(url, method, data?, headers?, credentials?)` is the generic form. Bodies are **already-stringified JSON**; the response is parsed as JSON; a non-2xx status throws `Error`.
+- `withAuth = true` signs the request with a DPoP proof (non-extractable ES256 key in IndexedDB), handles the server nonce challenge (`use_dpop_nonce`) with one retry, and sends credentials (`include`). Pass `accessToken` on protected routes: it is sent as `Authorization: DPoP <token>` and bound into the proof. The server must expose the `DPoP-Nonce` header via CORS.
+- `resetDpopKey()` on logout so the next login binds to a fresh key. The key is re-read from IndexedDB per proof, so other tabs pick up the new one.
 - `getDeviceLabel()` returns a human-readable, non-unique device label (not a security control).
 
 ## Events (`data/enum.ts`)
@@ -223,7 +223,7 @@ Each component = `script.ts` + `doc.html` (template markup, imported with `?raw`
 
 ## Tests
 
-Vitest + jsdom, files next to the source (`*.test.ts`: `navigator`, `state`, `Observable`, `helper/mkEditor`, `helper/redirect`, `helper/timings`). Run from the host app: `pnpm test` (typecheck first, then `vitest --run`). Add or update tests when changing `Navigator`, `State`, or `Observable`.
+Vitest + jsdom, files next to the source (`*.test.ts`: `navigator`, `state`, `Observable`, `helper/mkEditor`, `helper/redirect`, `helper/timings`, `util/Requests`, `security/dpop`). Run from the host app: `pnpm test` (typecheck first, then `vitest --run`). Add or update tests when changing `Navigator`, `State`, or `Observable`.
 
 ## Pitfalls
 

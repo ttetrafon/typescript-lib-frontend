@@ -41,14 +41,17 @@ async function isNonceChallenge(res: Response): Promise<boolean> {
 /**
  * A request signed with a DPoP proof. Remembers the server's nonce, and when the server answers `use_dpop_nonce`
  * (first request, or the nonce expired) signs again with the nonce it sent and retries once.
+ * With an access token, it is sent as `Authorization: DPoP <token>` and the proof is bound to it (`ath`).
  */
-async function dpopRequest<T>(url: string, method: RequestMethod, data?: string): Promise<T> {
+async function dpopRequest<T>(url: string, method: RequestMethod, data?: string, accessToken?: string): Promise<T> {
   const origin = new URL(url).origin;
 
   for (let attempt = 0; ; attempt++) {
-    const proof = await createDpopProof(method, url, undefined, nonces.get(origin));
+    const proof = await createDpopProof(method, url, accessToken, nonces.get(origin));
+    const headers: Record<string, string> = { DPoP: proof };
+    if (accessToken) headers.Authorization = `DPoP ${accessToken}`;
     // 'include' lets the browser store/send the HttpOnly refresh cookie on cross-origin calls
-    const res = await send(url, method, data, { DPoP: proof }, 'include');
+    const res = await send(url, method, data, headers, 'include');
 
     // Needs the server to expose the header via CORS (Access-Control-Expose-Headers)
     const fresh = res.headers.get(DPOP_NONCE_HEADER);
@@ -60,14 +63,14 @@ async function dpopRequest<T>(url: string, method: RequestMethod, data?: string)
   }
 }
 
-export async function requestGet<T>(url: string, withAuth: boolean): Promise<T> {
+export async function requestGet<T>(url: string, withAuth: boolean, accessToken?: string): Promise<T> {
   return withAuth
-    ? await dpopRequest<T>(url, 'GET')
+    ? await dpopRequest<T>(url, 'GET', undefined, accessToken)
     : await request<T>(url, 'GET');
 }
 
-export async function requestPost<T>(url: string, data: string, withAuth: boolean): Promise<T> {
+export async function requestPost<T>(url: string, data: string, withAuth: boolean, accessToken?: string): Promise<T> {
   return withAuth
-    ? await dpopRequest<T>(url, 'POST', data)
+    ? await dpopRequest<T>(url, 'POST', data, accessToken)
     : await request<T>(url, 'POST', data);
 }

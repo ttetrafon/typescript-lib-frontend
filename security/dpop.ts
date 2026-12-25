@@ -33,7 +33,10 @@ async function idb<T>(mode: IDBTransactionMode, fn: (s: IDBObjectStore) => IDBRe
 
 let keyPairPromise: Promise<CryptoKeyPair> | undefined;
 
-/** Loads the persisted key pair, or generates and stores a new one. */
+/**
+ * Loads the persisted key pair, or generates and stores a new one.
+ * Only calls that overlap share the result: the key is read again afterwards, as another tab may have reset it (logout).
+ */
 export function getDpopKeyPair(): Promise<CryptoKeyPair> {
   return (keyPairPromise ??= (async () => {
     const stored = await idb<CryptoKeyPair | undefined>("readonly", s => s.get(KEY_ID));
@@ -42,7 +45,7 @@ export function getDpopKeyPair(): Promise<CryptoKeyPair> {
     const pair = await crypto.subtle.generateKey({ name: "ECDSA", namedCurve: "P-256" }, false, ["sign", "verify"]);
     await idb("readwrite", s => s.put(pair, KEY_ID));
     return pair;
-  })());
+  })().finally(() => { keyPairPromise = undefined; }));
 }
 
 /** Forget the key (e.g. on logout), so the next login is bound to a fresh key. */
